@@ -1,98 +1,154 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Ticket Search Dashboard - Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Overview
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+This backend service provides ticket search functionality using NestJS, PostgreSQL, and PostGIS. It exposes a REST API that allows users to search tickets within a geographic bounding box and apply additional filters.
 
-## Description
+## Technologies
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+* NestJS
+* TypeScript
+* PostgreSQL
+* PostGIS
+* TypeORM
 
-## Project setup
+## Features
 
-```bash
-$ npm install
-```
+* Bounding box (bbox) spatial search
+* Status filtering
+* Station code filtering
+* Utility type filtering
+* PostGIS spatial queries
+* Server-side pagination
+* Summary statistics
+* RESTful API design
 
-## Compile and run the project
+## Prerequisites
 
-```bash
-# development
-$ npm run start
+* Node.js 18+
+* PostgreSQL 14+
+* PostGIS Extension
 
-# watch mode
-$ npm run start:dev
+## Installation
 
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+Install dependencies:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+## Environment Variables
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Create a `.env` file in the backend root:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=password
+DB_NAME=tickets_db
+PORT=3000
+```
+
+## Database Setup
+
+Enable PostGIS:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+```
+
+Run the provided schema:
+
+```sql
+DROP TABLE IF EXISTS tickets;
+DROP TABLE IF EXISTS station_codes;
+
+CREATE TABLE station_codes (
+  id SERIAL PRIMARY KEY,
+  code VARCHAR(50) NOT NULL,
+  utility_type VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE tickets (
+  id SERIAL PRIMARY KEY,
+  ticket_no VARCHAR(50) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  priority VARCHAR(50) NOT NULL,
+  station_code_id INT REFERENCES station_codes(id),
+  pre_completed_at TIMESTAMP NULL,
+  office_clear_at TIMESTAMP NULL,
+  geom GEOMETRY(Point, 4326) NOT NULL
+);
+
+CREATE INDEX tickets_geom_idx ON tickets USING GIST (geom);
+```
+
+## Running the Application
+
+Development:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Production:
 
-## Resources
+```bash
+npm run build
+npm run start:prod
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## API Endpoint
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Search Tickets
 
-## Support
+```http
+GET /api/tickets/search
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Query Parameters
 
-## Stay in touch
+| Parameter   | Required | Description                 |
+| ----------- | -------- | --------------------------- |
+| bbox        | Yes      | minLng,minLat,maxLng,maxLat |
+| status      | No       | Ticket status               |
+| stationCode | No       | Station code                |
+| utilityType | No       | Utility type                |
+| page        | No       | Page number                 |
+| limit       | No       | Records per page            |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Example Request
 
-## License
+```http
+GET /api/tickets/search?bbox=-180,-90,180,90&page=1&limit=5
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Example Response
+
+```json
+{
+  "summary": {
+    "total": 25,
+    "page": 1,
+    "limit": 5,
+    "totalPages": 5,
+    "byStatus": {
+      "OPEN": 3,
+      "CLOSED": 2
+    }
+  },
+  "data": []
+}
+```
+
+## Architecture
+
+* Controller Layer: Handles incoming requests.
+* Service Layer: Business logic and query building.
+* Repository Layer: Database interaction through TypeORM.
+* PostGIS: Spatial filtering using bounding boxes.
+
+## Author
+
+David Popoola
