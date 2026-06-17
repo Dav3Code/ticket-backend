@@ -30,13 +30,9 @@ export class Ticket {
     type: 'timestamp',
     nullable: true,
   })
-  pre_completed_at: Date;
+  due_at: Date;
 
-  @Column({
-    type: 'timestamp',
-    nullable: true,
-  })
-  office_clear_at: Date;
+  // Date naming convention change
 
   @Column({
     type: 'geometry',

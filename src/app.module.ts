@@ -5,6 +5,7 @@ import { TicketsModule } from './tickets/tickets.module';
 import { StationCodesModule } from './station-codes/station-codes.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ServiceAreasModule } from './service-areas/service-areas.module';
 
 @Module({
   imports: [
@@ -24,8 +25,11 @@ import { AppService } from './app.service';
     }),
 
     TicketsModule,
-
+    // Service Areas added here
+    ServiceAreasModule,
     StationCodesModule,
+
+    ServiceAreasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
