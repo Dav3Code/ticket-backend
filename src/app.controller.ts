@@ -9,4 +9,11 @@ export class AppController {
       message: 'Backend running',
     };
   }
+  // @Get('ticket/conflict')
+  // ticket() {
+  //   return {
+  //     status: 'ok',
+  //     message: 'Running ticket conflict',
+  //   };
+  // }
 }

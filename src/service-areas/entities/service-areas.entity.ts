@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne,JoinColumn } from 'typeorm';
 import { StationCode } from '../../station-codes/entities/station-code.entity';
 
-@Entity('station_codes')
+@Entity('service_areas')
 export class ServiceAreas {
   @PrimaryGeneratedColumn()
   id: number;
@@ -9,9 +9,11 @@ export class ServiceAreas {
   @Column()
   name: string;
 
-    @ManyToOne(() => StationCode, (station) => station.tickets)
-    @JoinColumn({ name: 'station_code_id' })
-    stationCode: StationCode;
+  //updated changes
+  @ManyToOne(() => StationCode, (station) => station.serviceAreas)
+  @JoinColumn({ name: 'station_code_id' }) 
+  stationCode: StationCode;
+  
 
   @Column({
     type: 'geometry',

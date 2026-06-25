@@ -28,8 +28,6 @@ import { ServiceAreasModule } from './service-areas/service-areas.module';
     // Service Areas added here
     ServiceAreasModule,
     StationCodesModule,
-
-    ServiceAreasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
